@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Flores Amarillas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@300;400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --flower-size: clamp(70px, 12vw, 140px);
+    --petal-offset: calc(var(--flower-size) * 0.38);
+    --center-size: calc(var(--flower-size) * 0.28);
+    --petal-w: calc(var(--flower-size) * 0.3);
+    --petal-h: calc(var(--flower-size) * 0.65);
+    --yellow-petal-bg: radial-gradient(circle at 40% 30%, #fff3a6, #ffd24d 60%, #ffb200 100%);
+    --yellow-center-bg: radial-gradient(circle at 35% 35%, #ffd77a, #c27b1a 60%, #6a3f1a 100%);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Quicksand', sans-serif;
+    background: linear-gradient(135deg, #fff7d1, #ffd6d6);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .container { 
+    text-align: center; 
+    z-index: 5; 
+    pointer-events: none; 
+    padding: 1rem;
+    max-width: 95%;
+  }
+
+  .message {
+    font-family: "Great Vibes", cursive;
+    margin: 6px 0;
+    line-height: 1.2;
+    color: #8B4513;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  }
+
+  .message:first-child {
+    font-size: clamp(24px, 5vw, 46px);
+  }
+  .message:nth-child(2) {
+    font-size: clamp(20px, 4vw, 34px);
+    color: #d6336c;
+  }
+  .message:last-child {
+    font-size: clamp(22px, 5vw, 40px);
+    color: #f5a623;
+  }
+  
+  /* Flor individual */
+  .flower {
+    width: var(--flower-size);
+    height: var(--flower-size);
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    will-change: transform, opacity; /* Optimización de rendimiento */
+  }
+
+  /* Pétalos */
+  .petal {
+    width: var(--petal-w);
+    height: var(--petal-h);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+    background: var(--yellow-petal-bg);
+    transform: translate(-50%, -50%) rotate(var(--rot)) translateY(calc(-1 * var(--petal-offset))) scale(1);
+    transform-origin: center center;
+    z-index: 1;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    opacity: 0;
+    animation: bloom .55s cubic-bezier(.2,.85,.25,1) forwards;
+  }
+
+  /* Centro de la flor */
+  .center {
+    width: var(--center-size);
+    height: var(--center-size);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    border-radius: 50%;
+    background: var(--yellow-center-bg);
+    z-index: 2;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.12);
+  }
+
+  /* Animación de los pétalos */
+  @keyframes bloom {
+    from {
+      transform: translate(-50%, -50%) rotate(var(--rot)) translateY(calc(-1 * var(--petal-offset))) scale(0.15);
+      opacity: 0;
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(var(--rot)) translateY(calc(-1 * var(--petal-offset))) scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Animación de la flor al aparecer */
+  .flower.enter {
+    animation: flowerPop .35s ease;
+  }
+  @keyframes flowerPop {
+    from { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
+    to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+</style>
+
+</head>
+<body>
+  <div class="container">
+    <h1 class="message">Para la persona que ilumina mis días...</h1>
+    <h1 class="message">Que esta lluvia de flores amarillas te recuerde</h1>
+    <h1 class="message">lo mucho que te amo y admiro.</h1>
+    <h1 class="message">¡Feliz día! 💛</h1>
+  </div>
+
+  <script>
+    const PETAL_COUNT = 10;
+    const MAX_FLOWERS = 200;     
+    const LIFE_MS = 6000;
+    const FLOWER_INTERVAL = 250;
+
+    function getFlowerSize() {
+      return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--flower-size'));
+    }
+
+    function createFlowerAt(x, y) {
+      if (document.querySelectorAll('.flower').length >= MAX_FLOWERS) {
+        const oldestFlower = document.querySelector('.flower');
+        if (oldestFlower) oldestFlower.remove();
+      }
+
+      const flower = document.createElement('div');
+      flower.className = 'flower enter';
+
+      for (let i = 0; i < PETAL_COUNT; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        const deg = i * (360 / PETAL_COUNT);
+        petal.style.setProperty('--rot', deg + 'deg');
+        petal.style.animationDelay = (i * 40) + 'ms';
+        flower.appendChild(petal);
+      }
+
+      const center = document.createElement('div');
+      center.className = 'center';
+      flower.appendChild(center);
+
+      flower.style.left = `${x}px`;
+      flower.style.top = `${y}px`;
+      document.body.appendChild(flower);
+
+      setTimeout(() => {
+        flower.style.transition = 'opacity .45s ease, transform .45s ease';
+        flower.style.opacity = '0';
+        flower.style.transform = 'translate(-50%, -50%) scale(0.9)';
+        setTimeout(() => flower.remove(), 480);
+      }, LIFE_MS);
+    }
+    
+    function createRandomFlower() {
+      const size = getFlowerSize();
+      const margin = size / 2 + 10;
+      const x = Math.random() * (window.innerWidth - margin * 2) + margin;
+      const y = Math.random() * (window.innerHeight - margin * 2) + margin;
+      createFlowerAt(x, y);
+    }
+
+    const flowerFlowInterval = setInterval(createRandomFlower, FLOWER_INTERVAL);
+    window.addEventListener('beforeunload', () => clearInterval(flowerFlowInterval));
+  </script>
+</body>
+</html>
